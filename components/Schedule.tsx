@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { classTypes, days, schedule, scheduleSection as s, waLink, type Slot } from "@/data/studio";
+import { classTypes, days, scheduleSection as s, waLink, type Slot } from "@/data/studio";
+import type { Content } from "@/lib/content";
 import { ChevronIcon, ClockIcon } from "./Icons";
 
 type Now = { day: number; minutes: number };
@@ -26,7 +27,7 @@ function nowInIsrael(): Now {
   return { day, minutes: Number(get("hour")) * 60 + Number(get("minute")) };
 }
 
-function findNext(now: Now): Next | null {
+function findNext(schedule: Slot[][], now: Now): Next | null {
   for (let offset = 0; offset < 8; offset++) {
     const d = (now.day + offset) % 7;
     if (d === 6) continue; // Saturday: closed
@@ -54,7 +55,7 @@ function countdown(diff: number) {
   return m === 0 ? `מתחיל בעוד ${hours}` : `מתחיל בעוד ${hours} ו-${m} דקות`;
 }
 
-export default function Schedule() {
+export default function Schedule({ schedule, whatsapp }: Pick<Content, "schedule" | "whatsapp">) {
   const [open, setOpen] = useState(false);
   const [today, setToday] = useState<number | null>(null);
   const [active, setActive] = useState(0);
@@ -62,20 +63,25 @@ export default function Schedule() {
   const [isSaturday, setIsSaturday] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  // Live: today's tab and the next class, in Israel time.
+  // Open on today's tab.
+  useEffect(() => {
+    const { day } = nowInIsrael();
+    setActive(day === 6 ? 0 : day);
+  }, []);
+
+  // Live: today and the next class, in Israel time.
   useEffect(() => {
     const tick = () => {
       const now = nowInIsrael();
       const d = now.day === 6 ? 0 : now.day;
       setIsSaturday(now.day === 6);
       setToday(d);
-      setNext(findNext(now));
-      return d;
+      setNext(findNext(schedule, now));
     };
-    setActive(tick());
+    tick();
     const id = window.setInterval(tick, 30_000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [schedule]);
 
   // Links to #schedule (menu, hero) open the full timetable.
   useEffect(() => {
@@ -125,7 +131,7 @@ export default function Schedule() {
                   {next.slot.teacher}
                 </p>
               </div>
-              <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn btn-ink min-h-[44px] shrink-0 px-6">
+              <a href={waLink(whatsapp)} target="_blank" rel="noopener noreferrer" className="btn btn-ink min-h-[44px] shrink-0 px-6">
                 {s.bookLabel}
               </a>
             </div>
@@ -190,7 +196,7 @@ export default function Schedule() {
                   const hot = isNext(i, slot);
                   return (
                     <li
-                      key={slot.time}
+                      key={`${slot.time}-${slot.type}-${slot.teacher}`}
                       className={`flex min-h-[64px] items-center gap-4 rounded-2xl px-3 py-2 sm:gap-6 sm:px-4 ${hot ? "bg-sand" : ""}`}
                     >
                       <span className="w-[56px] shrink-0 text-lead font-medium font-display tabular sm:w-[64px]">{slot.time}</span>
@@ -203,7 +209,7 @@ export default function Schedule() {
                         <span className="block text-small">עם {slot.teacher}</span>
                       </span>
                       <a
-                        href={waLink()}
+                        href={waLink(whatsapp)}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${s.bookLabel}: ${c.short}, יום ${d.long}, ${slot.time}`}

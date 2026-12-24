@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { contactSection as c, studio, waLink } from "@/data/studio";
+import { contactSection as c, waLink } from "@/data/studio";
+import type { Content } from "@/lib/content";
 import { ChevronIcon, ClockIcon, PinIcon, WhatsAppIcon } from "./Icons";
 
 const inputClass =
   "h-[54px] w-full rounded-full bg-cream px-6 text-body text-ink placeholder:text-ink/70 focus:outline focus:outline-[3px] focus:outline-offset-2 focus:outline-ink";
 
-export default function Contact() {
+export default function Contact({ studio, whatsapp, trial }: Pick<Content, "studio" | "whatsapp" | "trial">) {
   const [sent, setSent] = useState(false);
 
   // The form opens WhatsApp with the fixed message plus what was filled in.
@@ -15,7 +16,7 @@ export default function Contact() {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const get = (k: string) => String(data.get(k) ?? "").trim();
-    window.open(waLink(c.formMessage(get("name"), get("phone"), get("interest"))), "_blank", "noopener,noreferrer");
+    window.open(waLink(whatsapp, c.formMessage(get("name"), get("phone"), get("interest"))), "_blank", "noopener,noreferrer");
     setSent(true);
   };
 
@@ -35,7 +36,7 @@ export default function Contact() {
               <p className="mt-4 max-w-[32ch]">{c.subtitle}</p>
             </div>
             <p className="flex items-baseline gap-3">
-              <span className="font-display text-display font-medium tabular">{c.couponValue}</span>
+              <span className="font-display text-display font-medium tabular">{trial}</span>
               <span className="max-w-[22ch] text-small font-semibold">{c.couponNote}</span>
             </p>
           </div>
@@ -109,7 +110,7 @@ export default function Contact() {
           <div data-reveal className="flex flex-col gap-10">
             <div>
               <p className="text-lead font-semibold">{c.whatsappPrompt}</p>
-              <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp mt-5 min-h-[60px] w-full sm:w-auto sm:px-10">
+              <a href={waLink(whatsapp)} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp mt-5 min-h-[60px] w-full sm:w-auto sm:px-10">
                 <WhatsAppIcon className="h-7 w-7" />
                 {c.whatsappButton}
               </a>
@@ -144,7 +145,7 @@ export default function Contact() {
 
           <div data-reveal className="relative h-[340px] overflow-hidden rounded-panel bg-sand lg:h-[440px]">
             <iframe
-              title={c.mapTitle}
+              title={`מפה: ${studio.name}, ${studio.address}`}
               src={`https://maps.google.com/maps?q=${encodeURIComponent(studio.mapQuery)}&z=16&hl=iw&output=embed`}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"

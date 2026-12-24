@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { demo, waLink } from "@/data/studio";
+import type { Whatsapp } from "@/lib/content";
 import { WhatsAppIcon } from "./Icons";
 
 const BAR_KEY = "demo-bar-closed";
@@ -11,7 +12,7 @@ const BAR_KEY = "demo-bar-closed";
  * WhatsApp button that sits above it. The button steps aside while a section
  * with its own WhatsApp buttons is on screen, so it never covers one.
  */
-export default function WhatsAppFloat() {
+export default function WhatsAppFloat({ whatsapp }: { whatsapp: Whatsapp }) {
   const [barOpen, setBarOpen] = useState(true);
   const [hidden, setHidden] = useState(false);
 
@@ -51,7 +52,7 @@ export default function WhatsAppFloat() {
   return (
     <>
       <a
-        href={waLink()}
+        href={waLink(whatsapp)}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="שליחת הודעה בוואטסאפ"
@@ -68,7 +69,7 @@ export default function WhatsAppFloat() {
       {barOpen && (
         <div className="fixed inset-x-0 bottom-0 z-[60] flex items-stretch bg-ink pb-[env(safe-area-inset-bottom)] text-cream [&>*]:min-h-12">
           <a
-            href={waLink()}
+            href={waLink(whatsapp)}
             target="_blank"
             rel="noopener noreferrer"
             className="flex flex-1 items-center justify-center gap-2 px-4 text-small font-bold underline-offset-4 hover:underline"

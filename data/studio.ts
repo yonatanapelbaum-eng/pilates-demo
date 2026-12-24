@@ -2,6 +2,7 @@
 // כל התוכן של האתר בקובץ אחד.
 // כדי להתאים את האתר ללקוחה חדשה: להחליף כאן שמות, טקסטים, מחירים,
 // שעות ותמונות. אין צורך לגעת בקומפוננטות.
+// כשיש טבלה מחוברת (data/sheet.ts), מה שכתוב בה גובר על הקובץ הזה.
 // ─────────────────────────────────────────────────────────────
 
 // ── פרטי הסטודיו ────────────────────────────────────────────
@@ -39,8 +40,8 @@ export const seo = {
 };
 
 /** קישור וואטסאפ עם ההודעה הקבועה. extra (לא חובה) מתווסף בשורה חדשה, למשל פרטים מהטופס. */
-export const waLink = (extra?: string) =>
-  `https://wa.me/${whatsapp.number}?text=${encodeURIComponent(extra ? `${whatsapp.message}\n\n${extra}` : whatsapp.message)}`;
+export const waLink = (wa: typeof whatsapp, extra?: string) =>
+  `https://wa.me/${wa.number}?text=${encodeURIComponent(extra ? `${wa.message}\n\n${extra}` : wa.message)}`;
 
 // ── תמונות ─────────────────────────────────────────────────
 // src: נתיב מקומי (public/images) או כתובת images.unsplash.com
@@ -354,18 +355,21 @@ export const contactSection = {
 };
 
 // ── קרדיטים לתמונות ─────────────────────────────────────────
-export const credits = [
+export const credits: { label: string; work: string; href: string; image?: keyof typeof images }[] = [
   {
+    image: "hero",
     label: "צילום הסטודיו בראש העמוד",
     work: "Pilates reformer pic · Payam.nazeri96 · CC BY-SA 4.0 · Wikimedia Commons",
     href: "https://commons.wikimedia.org/w/index.php?curid=179905146",
   },
   {
+    image: "reformer",
     label: "רפורמר",
     work: "Radhika's Balanced Body · Radhika Karle · CC BY-SA 4.0 · Wikimedia Commons",
     href: "https://commons.wikimedia.org/wiki/File:Radhika%27s_Balanced_Body.jpg",
   },
   {
+    image: "barre",
     label: "בר",
     work: "Barre class 2 · CCFoodTravel.com · CC BY 2.0 · Wikimedia Commons",
     href: "https://commons.wikimedia.org/wiki/File:Barre_class_2.jpg",

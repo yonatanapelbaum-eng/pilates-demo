@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Assistant, Rubik } from "next/font/google";
-import { seo, studio } from "@/data/studio";
+import { getContent } from "@/lib/content";
 import "./globals.css";
 
 const assistant = Assistant({
@@ -23,23 +23,26 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_URL}`
     : "http://localhost:3000";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: seo.title,
-  description: seo.description,
-  openGraph: {
-    type: "website",
-    locale: "he_IL",
-    siteName: studio.name,
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo, studio } = await getContent();
+  return {
+    metadataBase: new URL(siteUrl),
     title: seo.title,
     description: seo.description,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: seo.title,
-    description: seo.description,
-  },
-};
+    openGraph: {
+      type: "website",
+      locale: "he_IL",
+      siteName: studio.name,
+      title: seo.title,
+      description: seo.description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seo.title,
+      description: seo.description,
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#FAF6F1",

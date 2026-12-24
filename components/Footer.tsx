@@ -1,7 +1,9 @@
-import { credits, footer, nav, studio, waLink } from "@/data/studio";
+import { nav, waLink } from "@/data/studio";
+import type { Content } from "@/lib/content";
 import { Carriages, InstagramIcon, WhatsAppIcon } from "./Icons";
 
-export default function Footer() {
+export default function Footer({ studio, whatsapp, credits }: Pick<Content, "studio" | "whatsapp" | "credits">) {
+  const mark = studio.name.split(" ").at(-1) ?? studio.name;
   return (
     <footer data-hide-float className="bg-sand px-4 pb-24 pt-14 md:px-8 lg:pb-24 lg:pt-20">
       <div className="mx-auto max-w-page">
@@ -9,8 +11,8 @@ export default function Footer() {
         <div aria-hidden="true" className="flex items-end justify-between gap-6">
           {/* A graphic, not text: the real name is set again below in full ink. */}
           <svg viewBox="0 0 540 250" className="h-auto w-[78%] sm:w-[62%] lg:w-[50%]">
-            <text x="270" y="232" textAnchor="middle" fontSize="300" letterSpacing="-10" className="fill-blush font-display" style={{ fontWeight: 500 }}>
-              ליה
+            <text x="270" y="232" textAnchor="middle" fontSize={Math.min(300, 900 / mark.length)} letterSpacing="-10" className="fill-blush font-display" style={{ fontWeight: 500 }}>
+              {mark}
             </text>
           </svg>
           <Carriages className="mb-[2vw] hidden flex-col sm:flex [&>span]:h-[1.6vw] [&>span]:w-[9vw] [&>span]:max-w-[150px] [&>span]:min-h-[10px]" />
@@ -49,7 +51,7 @@ export default function Footer() {
               <InstagramIcon />
             </a>
             <a
-              href={waLink()}
+              href={waLink(whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="וואטסאפ"
@@ -70,7 +72,7 @@ export default function Footer() {
               </li>
             ))}
           </ul>
-          <p className="font-semibold">{footer.copyright}</p>
+          <p className="font-semibold">© 2026 {studio.name} · כל הזכויות שמורות</p>
         </div>
       </div>
     </footer>

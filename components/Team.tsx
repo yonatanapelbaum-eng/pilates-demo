@@ -1,7 +1,8 @@
-import Image from "next/image";
 import { teamSection } from "@/data/studio";
+import type { Content } from "@/lib/content";
+import Photo from "./Photo";
 
-export default function Team() {
+export default function Team({ members }: { members: Content["members"] }) {
   return (
     <section id="team" aria-labelledby="team-title" className="px-2.5 md:px-5">
       <div className="rounded-panel bg-ink py-14 text-cream lg:py-24">
@@ -22,11 +23,12 @@ export default function Team() {
           aria-label="המדריכות"
           className="mx-auto mt-8 flex max-w-page snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-6 px-6 pb-2 [scrollbar-width:none] md:px-10 lg:mt-12 lg:grid lg:grid-cols-3 lg:gap-10 lg:overflow-visible lg:px-16 [&::-webkit-scrollbar]:hidden"
         >
-          {teamSection.members.map((m) => (
+          {members.map((m) => (
             <li key={m.name} className="w-[85%] shrink-0 snap-start sm:w-[60%] lg:w-auto">
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl bg-sand">
-                <Image
+                <Photo
                   src={m.image}
+                  fallback={m.fallback}
                   alt={m.alt}
                   fill
                   sizes="(min-width: 1024px) 30vw, 85vw"

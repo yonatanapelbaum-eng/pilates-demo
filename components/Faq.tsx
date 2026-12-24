@@ -2,16 +2,17 @@
 
 import { useRef, useState } from "react";
 import { faqSection } from "@/data/studio";
+import type { Content } from "@/lib/content";
 
 const grounds = ["bg-sand", "bg-blush", "bg-sage"];
 
 /** Questions filed like index cards: one open at a time, the first open on arrival. */
-export default function Faq() {
+export default function Faq({ items }: { items: Content["faq"] }) {
   const [open, setOpen] = useState<number | null>(0);
   const btns = useRef<(HTMLButtonElement | null)[]>([]);
 
   const onKey = (e: React.KeyboardEvent, i: number) => {
-    const n = faqSection.items.length;
+    const n = items.length;
     let to: number | null = null;
     if (e.key === "ArrowDown") to = (i + 1) % n;
     if (e.key === "ArrowUp") to = (i - 1 + n) % n;
@@ -30,7 +31,7 @@ export default function Faq() {
         </h2>
 
         <ol className="mt-12 [--step:36px] lg:col-span-8 lg:mt-4 lg:[--step:104px]" aria-label="שאלות נפוצות">
-          {faqSection.items.map((item, i) => {
+          {items.map((item, i) => {
             const isOpen = open === i;
             const g = grounds[i % grounds.length];
             return (

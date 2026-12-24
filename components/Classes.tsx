@@ -1,7 +1,8 @@
-import Image from "next/image";
-import { classTypes, classesSection, images } from "@/data/studio";
+import { classTypes, classesSection } from "@/data/studio";
+import type { Content } from "@/lib/content";
+import Photo from "./Photo";
 
-export default function Classes() {
+export default function Classes({ images }: Pick<Content, "images">) {
   return (
     <section id="classes" aria-labelledby="classes-title" className="bg-sand py-14 lg:py-24">
       <div className="mx-auto max-w-page px-4 md:px-8">
@@ -23,13 +24,14 @@ export default function Classes() {
             <li key={key} className="w-[85%] shrink-0 snap-start md:w-auto">
               <article>
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl bg-cream">
-                  <Image
+                  <Photo
                     src={img.src}
+                    fallback={img.fallback}
                     alt={img.alt}
                     fill
                     sizes="(min-width: 1024px) 24vw, (min-width: 768px) 46vw, 85vw"
                     className="object-cover"
-                    style={{ objectPosition: "position" in img ? img.position : undefined }}
+                    style={{ objectPosition: img.position }}
                   />
                 </div>
                 <h3 className="mt-5 flex items-center gap-3 text-lead">

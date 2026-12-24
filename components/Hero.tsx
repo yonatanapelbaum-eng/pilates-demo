@@ -1,7 +1,7 @@
-import Image from "next/image";
-import { hero, images } from "@/data/studio";
+import type { Content } from "@/lib/content";
+import Photo from "./Photo";
 
-export default function Hero() {
+export default function Hero({ hero, image }: { hero: Content["hero"]; image: Content["images"]["hero"] }) {
   return (
     <section id="top" data-hide-float aria-labelledby="hero-title" className="relative pb-10 pt-2 lg:pb-16 lg:pt-6">
       <div className="mx-auto flex max-w-page flex-col gap-6 px-4 md:px-8 lg:flex-row lg:items-center lg:gap-14">
@@ -35,9 +35,10 @@ export default function Hero() {
         {/* The picture */}
         <div className="order-1 lg:order-2 lg:flex-1">
           <div className="shutter relative aspect-[4/3] overflow-hidden rounded-3xl bg-sand">
-            <Image
-              src={images.hero.src}
-              alt={images.hero.alt}
+            <Photo
+              src={image.src}
+              fallback={image.fallback}
+              alt={image.alt}
               fill
               loading="eager"
               fetchPriority="high"

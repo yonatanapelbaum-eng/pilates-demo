@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { pricingSection, waLink } from "@/data/studio";
+import type { Plan, Whatsapp } from "@/lib/content";
 
 const fields = [
   { ground: "bg-sand", button: "btn-primary", track: "bg-cream" },
@@ -9,7 +10,7 @@ const fields = [
   { ground: "bg-sage", button: "btn-cream", track: "bg-cream/60" },
 ];
 
-export default function Pricing() {
+export default function Pricing({ plans, whatsapp }: { plans: Plan[]; whatsapp: Whatsapp }) {
   const [choice, setChoice] = useState<Record<string, number>>({});
 
   return (
@@ -22,9 +23,9 @@ export default function Pricing() {
 
       {/* Three plans as three flat fields meeting at hard edges. The middle one is wider and in the accent. */}
       <div className="mt-8 grid lg:mt-12 lg:grid-cols-[1fr_1.4fr_1fr]">
-        {pricingSection.plans.map((plan, i) => {
-          const f = fields[i];
-          const sel = choice[plan.id] ?? 0;
+        {plans.map((plan, i) => {
+          const f = fields[i % fields.length];
+          const sel = Math.min(choice[plan.id] ?? 0, plan.options.length - 1);
           const opt = plan.options[sel];
           return (
             <article
@@ -39,10 +40,10 @@ export default function Pricing() {
               </div>
               <p data-reveal className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-2">
                 <span className="font-display text-title font-medium tabular" aria-live="polite">
-                  {opt.price} ₪
+                  {opt.price.toLocaleString("he-IL")} ₪
                 </span>
                 <span className="text-small font-semibold">{opt.period}</span>
-                {"featured" in plan && plan.featured && (
+                {plan.featured && (
                   <span className="self-center rounded-full bg-ink px-4 py-1.5 text-small font-bold text-cream">{plan.featured}</span>
                 )}
               </p>
@@ -53,7 +54,7 @@ export default function Pricing() {
                   <div className={`inline-flex rounded-full p-1.5 ${f.track}`}>
                     {plan.options.map((o, oi) => (
                       <label
-                        key={o.label}
+                        key={oi}
                         className={`relative flex min-h-[44px] cursor-pointer items-center rounded-full px-5 text-small font-bold transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink ${
                           sel === oi ? "bg-ink text-cream" : "text-ink hover:bg-cream"
                         }`}
@@ -76,7 +77,7 @@ export default function Pricing() {
               <div data-reveal className="mt-auto pt-10">
                 <p className="max-w-[32ch]">{plan.text}</p>
                 <a
-                  href={waLink()}
+                  href={waLink(whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`btn ${f.button} mt-6 w-full`}

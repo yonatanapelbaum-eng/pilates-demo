@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { nav, studio } from "@/data/studio";
+import { nav } from "@/data/studio";
+import type { Content } from "@/lib/content";
 
-export default function Header() {
+export default function Header({ studio }: Pick<Content, "studio">) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
